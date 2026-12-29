@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
-import { Button } from '@/atoms/components/ui/button'
+import { Button } from '@atoms'
 
 test('activates the button when clicked', async () => {
   const user = userEvent.setup()

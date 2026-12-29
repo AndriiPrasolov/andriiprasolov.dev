@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono, DM_Sans, Montserrat } from 'next/font/google'
-import { cn } from '@/atoms/lib/utils'
-import './globals.css'
+import { cn } from '@utils/cn'
+import '@styles/global.css'
 
 const montserratHeading = Montserrat({
   subsets: ['latin'],
