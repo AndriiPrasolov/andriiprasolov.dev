@@ -1,5 +1,6 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Image from 'next/image'
+import { Button } from '@/atoms/components/ui/button'
+import styles from './page.module.css'
 
 export default function Home() {
   return (
@@ -15,29 +16,44 @@ export default function Home() {
         />
         <div className={styles.intro}>
           <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
+            To get started, edit the <code className={styles.code}>page.tsx</code> file.
           </h1>
           <p>
-            Looking for a starting point or more instructions? Head over to{" "}
+            Looking for a starting point or more instructions? Head over to{' '}
             <a
               href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
               target="_blank"
               rel="noopener noreferrer"
             >
               Templates
-            </a>{" "}
-            or the{" "}
+            </a>{' '}
+            or the{' '}
             <a
               href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
               target="_blank"
               rel="noopener noreferrer"
             >
               Learning
-            </a>{" "}
+            </a>{' '}
             center.
           </p>
         </div>
+        <section
+          aria-labelledby="button-variants"
+          className="flex w-full flex-col gap-3 rounded-lg border bg-background p-4 text-foreground"
+        >
+          <h2 id="button-variants" className="text-sm font-semibold">
+            Button variants
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="default">Default</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="destructive">Destructive</Button>
+            <Button variant="link">Link</Button>
+          </div>
+        </section>
         <div className={styles.ctas}>
           <a
             className={styles.primary}
@@ -65,5 +81,5 @@ export default function Home() {
         </div>
       </main>
     </div>
-  );
+  )
 }
