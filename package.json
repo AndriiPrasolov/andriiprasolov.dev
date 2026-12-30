@@ -1,6 +1,6 @@
 {
   "name": "andriiprasolov.dev",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "private": true,
   "engines": {
     "node": "^24.15.0"
@@ -41,6 +41,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
     "husky": "^9.1.7",
     "jsdom": "^31.3.0",
     "lint-staged": "^17.7.1",
@@ -52,8 +53,7 @@
     "vitest": "^5.1.2"
   },
   "lint-staged": {
-    "*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}": "pnpm lint --no-warn-ignored",
-    "*": "prettier --check --ignore-unknown"
+    "*": "prettier --write --ignore-unknown"
   },
   "packageManager": "pnpm@12.30.1"
 }

@@ -1,0 +1,21 @@
+{
+  "name": "AndriiPrasolov",
+  "short_name": "AnPr",
+  "icons": [
+    {
+      "src": "/favicons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#071437",
+  "background_color": "#071437",
+  "display": "standalone"
+}
