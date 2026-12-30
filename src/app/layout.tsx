@@ -1,13 +1,20 @@
 import type { Metadata } from 'next'
-import { DM_Sans, Montserrat } from 'next/font/google'
+import { Figtree, Montserrat, Geist_Mono } from 'next/font/google'
 import { cn } from '@utils/cn'
 import '@styles/global.css'
 
-const montserratHeading = Montserrat({
+const figtree = Figtree({
   subsets: ['latin'],
-  variable: '--font-heading',
+  variable: '--font-figtree',
 })
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-sans' })
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-montserrat',
+})
+const geistMono = Geist_Mono({
+  subsets: ['latin'],
+  variable: '--font-geist-mono',
+})
 
 export const metadata: Metadata = {
   title: 'Andrii Prasolov | FSE',
@@ -24,7 +31,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={cn('font-sans', dmSans.variable, montserratHeading.variable)}>
+    <html
+      lang="en"
+      className={cn('font-sans', figtree.variable, montserrat.variable, geistMono.variable)}
+    >
       <body>{children}</body>
     </html>
   )
