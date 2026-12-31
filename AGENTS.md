@@ -48,7 +48,8 @@ Minimize context, tool output, code, and response length while preserving correc
 
 - Treat `Release x.x.x` as a request to release that exact version. Fetch `origin` branches and tags, check that the version tag is unused, and preserve unrelated local work.
 - Set `package.json` to the requested version, run the checks in Verification, commit the bump on `main`, and merge `main` into `prod`.
-- Create an annotated tag named `x.x.x` on the resulting `prod` commit. Title the annotation `Release x.x.x` and summarize changes since the previous release tag from the commits included in `prod`. Push `main`, `prod`, and the new tag to `origin`, then verify the remote refs.
+- Create an annotated tag named `x.x.x` on the resulting `prod` commit. Title the annotation `Release x.x.x` and summarize changes since the previous release tag from the commits included in `prod`.
+- When the developer explicitly requests publishing, push `main`, `prod`, and the new tag to the approved remote, then verify the remote refs.
 
 ## Frontend boundaries and imports
 
