@@ -1,0 +1,2 @@
+export const APP_MEMORY_INTERVAL_MS = 30_000
+export const CPU_PRESSURE_INTERVAL_MS = 1000

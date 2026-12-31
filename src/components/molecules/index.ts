@@ -1,1 +1,1 @@
-export {}
+export { Chart } from './Chart'
