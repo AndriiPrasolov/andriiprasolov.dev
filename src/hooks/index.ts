@@ -1,1 +1,1 @@
-export {}
+export { useHydrated } from './useHydrated'

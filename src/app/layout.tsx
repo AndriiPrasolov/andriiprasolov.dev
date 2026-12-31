@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Figtree, Montserrat, Geist_Mono } from 'next/font/google'
-import { cn } from '@utils/cn'
+import { PerformanceStatsProvider, ThemeProvider } from '@context'
+import { cn } from 'cn'
 import '@styles/global.css'
 
 const figtree = Figtree({
@@ -29,13 +30,20 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+const RootLayout = ({ children }: LayoutProps<'/'>) => {
   return (
     <html
       lang="en"
       className={cn('font-sans', figtree.variable, montserrat.variable, geistMono.variable)}
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <body>
+        <ThemeProvider>
+          <PerformanceStatsProvider>{children}</PerformanceStatsProvider>
+        </ThemeProvider>
+      </body>
     </html>
   )
 }
+
+export default RootLayout

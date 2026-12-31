@@ -31,6 +31,7 @@ Minimize context, tool output, code, and response length while preserving correc
 - At the start of each new user prompt, check the current Git status before making edits. Check staged and unstaged diffs for affected tracked files and read current contents for every file you plan to edit, including untracked files. Treat reads from prior turns as historical context.
 - Compare the current contents with the last version you observed or wrote when that version is available. Git status or timestamps alone cannot show whether an already modified file changed again. When no prior version is available, use the current contents as the baseline.
 - Preserve changes made since the previous execution. Check whether the new request is already satisfied and build any remaining edits on the latest contents. Before applying a patch based on an earlier read, confirm the target still matches that read. If it changed, reread and recompute the patch. Ask for clarification only when overlapping edits cannot be reconciled from the request.
+- After moving or deleting files, check the affected source folders, including their hidden contents. Remove directories emptied by the change and repeat the check for their parents. Preserve directories that back global import aliases and retain their `index.ts` barrel where applicable.
 
 ## Repository workflow
 
@@ -39,35 +40,44 @@ Minimize context, tool output, code, and response length while preserving correc
 - Preserve unrelated changes and follow nearby conventions. Check existing components, hooks, and utilities before introducing another implementation or an abstraction.
 - Follow the repository's ESLint and Prettier configuration. Write readable TypeScript with guard clauses and inferred types where clear. Use `import type` for type-only imports and language features supported by the project's compiler and runtime.
 - Keep setup and usage instructions in the README and development rules here. Summarize the changes and verification in the final handoff.
+- Treat "Add a rule" or "Adjust a rule" as an instruction to review related rules first. Replace an outdated rule, extend a partial rule, or add a rule for an uncovered requirement. Restate the request as concise, explicit instructions that work across AI models and providers. Apply the resulting rule to existing code in scope and run the applicable checks.
+- Use arrow functions wherever they preserve behavior and performance. Keep regular functions where required by an API or by language behavior such as dynamic `this`, generators, or hoisting.
+- Treat "Document something" as a request for concise JSDoc on the relevant declaration or module. Explain purpose, usage, or a non-obvious contract in a few lines. Omit details already clear from the name or type.
 
 ## Frontend boundaries and imports
 
-- Keep route pages and layouts in `src/app` using Next.js file conventions. Colocate route-specific components, constants, and helpers with their route. Move UI used across routes to the appropriate atomic tier.
-- Keep reusable hooks in `src/hooks`, providers and context in `src/context`, and shared helpers in `src/utils`. Keep global styles and theme tokens in `src/styles`. Use Tailwind utilities in components and pages, and prefer existing semantic tokens and variants for shared UI.
-- Keep alias mappings in `tsconfig.json`. Next.js and Vitest read those mappings. Use the shortest existing public alias across features and relative imports within a component or feature. Use a direct aliased import if a barrel would introduce a cycle. Maintain tier and module exports when moving files.
+- Keep route pages and layouts in `src/app` using Next.js file conventions. Put route-specific components and their supporting files in the route segment's private `_components` folder, and re-export the components used by the route from `_components/index.ts`. For the home page, use `src/app/_components`. Colocate other route-specific constants and helpers with their route. Move UI used across routes to the appropriate atomic tier. See the [Next.js private folder convention](https://nextjs.org/docs/app/getting-started/project-structure#private-folders).
+- Keep general-purpose hooks in `src/hooks` and shared helpers in `src/utils`. Put Web Workers and their startup code in `src/workers` and export their public APIs through `@workers`. Keep global styles and theme tokens in `src/styles`. Use Tailwind utilities in components and pages, and prefer existing semantic tokens and variants for shared UI.
+- Give each context a PascalCase folder under `src/context` named for its domain, such as `Theme` or `PerformanceStats`. Keep the provider in `provider.ts` and the context consumer hook in `hook.ts`. Export public providers and hooks through `@context`.
+- Keep alias mappings in `tsconfig.json`. Next.js and Vitest read those mappings. Import shared project modules by name from their public barrels. Use relative imports for private files within an entity. Use a direct aliased import only when required to avoid a cycle or preserve a runtime boundary. Maintain public exports when moving files.
+- Put project-wide constants in `src/constants` and export them through `@constants`. Put project-defined types used outside the entity they describe in `src/constants/types`. Group them by entity in separate files, re-export them through the types barrel, and use `import type` from `@constants/types`. Keep implementation-only types with their entity.
 - Keep pages and layouts as Server Components by default. Add `use client` to the smallest component that needs state, event handlers, context, or browser APIs. Keep server credentials and server-only modules outside client imports.
+- Use `useHydrated` from `@hooks` when a prerendered Client Component needs a browser-only value, such as a stored theme, to determine what it renders. Render the same fallback on the server and during the first client render, then show the browser-dependent state. Read browser values in event handlers or effects when they do not determine the initial render.
 
-## Atomic component structure
+## Shared module structure
+
+- Apply the same entry point pattern to shared components, general-purpose hooks, utilities, and workers. Keep a single-file entity directly in its parent directory. When it needs supporting files, give it a folder named for the entity with `index.ts` or `index.tsx` as its entry point. Colocate private configuration and constant tables in `constants.ts`, pure helpers in `utils.ts`, and React lifecycle or subscription logic in named `use*.ts` hooks. Use `.tsx` for files containing JSX and `.worker.ts` for worker scripts.
+- Re-export each public entity from its parent barrel. For example, a move from `Button.tsx` to `Button/index.tsx` keeps the barrel export pointed at `./Button`.
+
+## Component structure
 
 - Put shared UI in `src/components/atoms`, `src/components/molecules`, or `src/components/organisms` according to its role. Atoms are UI primitives, molecules combine primitives into controls or small groups, and organisms compose larger sections.
-- Put a component with one source file directly in its tier and name the file in PascalCase, for example `src/components/atoms/Button.tsx`. Keep small declarations that are part of the implementation in that file.
-- When a component needs a separate source file, move it into a PascalCase folder named for the component. Use `index.tsx` for the main component and colocate its private constants, utilities, subcomponents, and other supporting files in that folder. Name constants and utility modules `constants.ts` and `utils.ts`. Use `.tsx` when a file contains JSX. Extract supporting files when they have a distinct responsibility.
-- Define one component per file. Name child component files in PascalCase. Group a child under `components/ChildName/index.tsx` when it has supporting files of its own or the parent folder becomes hard to scan. Keep the child's supporting files with it.
-- Re-export each public component from its tier's `index.ts`. Import it through `@atoms`, `@molecules`, or `@organisms` from elsewhere in the project. Use relative imports for files within a component folder. When converting `Button.tsx` to `Button/index.tsx`, keep the tier export pointed at `./Button` so callers keep the same import.
+- Name component files and folders in PascalCase, for example `src/components/atoms/Button.tsx`.
+- Define one component per file. Place a sole child next to its parent entry point as `Child.tsx` or `Child/index.tsx` if it has supporting files. Import it from `./Child`. For two or more children, put them in a `components` folder and export them by name from `components/index.ts`. Import siblings through that barrel with `./` or the relative path from a nested child, and import children from the parent with `./components`.
 - Apply these rules to generated components too. When a registry generates a kebab-case source filename, rename or move it into the appropriate tier, update any generated imports to match, and add its public export to the tier's `index.ts`.
 - Reuse local shadcn and Base UI components. Use native semantics and built-in keyboard and focus behavior. Supply accessible names for controls that need them, including icon-only actions.
-- Render repeated controls and other repeated UI from a typed configuration when their structure is the same. Keep the configuration close to the component that renders it.
+- Render repeated controls and other repeated UI from a typed configuration when their structure is the same. Keep component files focused on rendering, state wiring, and short UI handlers. Extract supporting code with a distinct responsibility according to Shared module structure.
 
 ## Unit test structure
 
+- Add, edit, move, or remove unit tests only when a developer explicitly requests changes to unit tests.
 - Place Vitest unit suites under the repository-root `tests/` directory. Mirror the source file's directory relative to `src/`. Use a kebab-case filename ending in `.test.ts` or `.test.tsx`, with `.tsx` for tests that contain JSX.
-- For example, `src/components/atoms/Button.tsx` maps to `tests/components/atoms/button.test.tsx`. If the component moves to `src/components/atoms/Button/index.tsx`, move its suite to `tests/components/atoms/Button/index.test.tsx`. Apply the same directory rule to hooks, utilities, and component support files.
+- For example, `src/components/atoms/Button.tsx` maps to `tests/components/atoms/button.test.tsx`, and `src/components/atoms/Button/index.tsx` maps to `tests/components/atoms/Button/index.test.tsx`. Apply the same directory rule to hooks, utilities, and component support files.
 - Import public components through their tier alias. Use the corresponding source alias for other modules when available. Test behavior through the module's public interface and keep shared Vitest initialization in `tests/setup.ts`.
-- Vitest discovers `tests/**/*.test.{ts,tsx}` via `vitest.config.mts`. Run `pnpm test` for the full suite or `pnpm test tests/components/atoms/button.test.tsx` for the Button suite.
+- Vitest discovers `tests/**/*.test.{ts,tsx}` via `vitest.config.mts`.
 
 ## Verification
 
-- After completing the requested work and before replying, run only the applicable `pnpm` verification commands listed below, locally from the repository root. This is a strict allowlist. Do not run additional Git checks, ad hoc scripts, manual checks, browser checks, or remote verification. Workspace freshness and edit-safety checks still apply before edits.
-- Run checks relevant to the change and repeat a passed check only when a later edit or unresolved issue affects it.
-- Use `pnpm format:check` for formatting, `pnpm lint` for source or config changes, `pnpm typecheck` when types, routes, or import resolution change, `pnpm test` or `pnpm test <path>` for affected behavior or test discovery, and `pnpm build` when production bundling, rendering, or build configuration needs verification.
+- After completing the requested work and before replying, run only `pnpm format:check` and `pnpm lint` from the repository root. Workspace freshness and edit-safety checks still apply before edits.
+- Repeat a passed check only when a later edit or unresolved issue affects it.
 - Use `pnpm exec prettier --write <paths>` to fix formatting in changed files. Report blocked checks and their blockers.
