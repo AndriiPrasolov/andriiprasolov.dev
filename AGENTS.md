@@ -44,6 +44,12 @@ Minimize context, tool output, code, and response length while preserving correc
 - Use arrow functions wherever they preserve behavior and performance. Keep regular functions where required by an API or by language behavior such as dynamic `this`, generators, or hoisting.
 - Treat "Document something" as a request for concise JSDoc on the relevant declaration or module. Explain purpose, usage, or a non-obvious contract in a few lines. Omit details already clear from the name or type.
 
+## Releases
+
+- Treat `Release x.x.x` as a request to release that exact version. Fetch `origin` branches and tags, check that the version tag is unused, and preserve unrelated local work.
+- Set `package.json` to the requested version, run the checks in Verification, commit the bump on `main`, and merge `main` into `prod`.
+- Create an annotated tag named `x.x.x` on the resulting `prod` commit. Title the annotation `Release x.x.x` and summarize changes since the previous release tag from the commits included in `prod`. Push `main`, `prod`, and the new tag to `origin`, then verify the remote refs.
+
 ## Frontend boundaries and imports
 
 - Keep route pages and layouts in `src/app` using Next.js file conventions. Put route-specific components and their supporting files in the route segment's private `_components` folder, and re-export the components used by the route from `_components/index.ts`. For the home page, use `src/app/_components`. Colocate other route-specific constants and helpers with their route. Move UI used across routes to the appropriate atomic tier. See the [Next.js private folder convention](https://nextjs.org/docs/app/getting-started/project-structure#private-folders).
